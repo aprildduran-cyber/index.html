@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Grade 8 Claims Evaluation - LIVE</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<style>
+body { font-family: Arial; padding:20px; }
+.question { margin:15px 0; padding:10px; border:1px solid #ccc; border-radius:8px; }
+#leaderboard { margin-top:30px; background:#f4f4f4; padding:15px; border-radius:10px;}
+button { padding:8px 15px; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<h1>Claims Evaluation Test (LIVE)</h1>
+
+<select id="studentSelect">
+<option value="">Select Your Name</option>
+<option>ADDA</option>
+<option>AGRAMON, BEJAMES A.</option>
+<option>AGUILOS, GABRIEL ADRIAN S.</option>
+<option>ANTONIO, JOHN CARLO B.</option>
+<option>BADONG JAKE A.</option>
+<option>BALLESTER, JOHN CARL L.</option>
+<option>BARRIO, HEPOLITO JR. B.</option>
+<option>BEBING, ZANE JOHANNES B.</option>
+<option>BUNDA, JIEAN DANIEL B.</option>
+<option>CAPANAS, LORENZEN GERARD T.</option>
+<option>CORROS, VINCE P.</option>
+<option>DEDAL, FRANCIS JAE</option>
+<option>DEPASUPIL, CHARLES IVAN B.</option>
+<option>ELISAN, MATT IVAN A.</option>
+<option>GUILLERMO, JERWIN JADE B.</option>
+<option>LARIZA, CHARLES PHILIP D.</option>
+<option>MARTINEZ, VINCENT DARYL T.</option>
+<option>MONARES, ZEIAN CARLO L.</option>
+<option>NAVARRO, FRENZ NOE D.</option>
+<option>OSAL, STEEVE NASH D.</option>
+<option>ROSALES, JARED H.</option>
+<option>SOLIS, RENZI A.</option>
+<option>PEREZ RONALD</option>
+<option>ABAREDES, DJ LOVE C.</option>
+<option>ABLONA, VERLYN JOY C.</option>
+<option>ANOCHE, ELYKA MAE B.</option>
+<option>BACTOL, MA. FELY JOYCE B.</option>
+<option>BALBERONA, RHEA FLOR O.</option>
+<option>BANATE, JEAH CHELOHMEL M.</option>
+<option>BASISTER, JAMIELIN C.</option>
+<option>BEGOTA, ARIANA KAT RAIN M.</option>
+<option>BESONIA, JANE ALIZON B.</option>
+<option>BUENDIA, KAREN JOY G.</option>
+<option>DE FELIPE, JANINE ROSE P.</option>
+<option>DE HITTA, JOENISA MAE B.</option>
+<option>DULLETE, SOPHIE CLAIRE B.</option>
+<option>EDEM, JHASMINE GRACE B.</option>
+<option>FRUGALIDAD, JADE V.</option>
+<option>JEREZA, MA. YZABELLE B.</option>
+<option>JOQUIÑO, RYZA NICOLE D.</option>
+<option>MANINGO, ROSHEL B.</option>
+<option>MIRANDA, PAULLEN MAE B.</option>
+<option>PADILLA, YSMEL ROSE CHLOE B.</option>
+<option>PANES, BLESS ANN A.</option>
+<option>PUERTAS, ABIGAEL JAYNE B.</option>
+<option>REGINAN, LARRA MAY R.</option>
+<option>SABER, RHIANNA L.</option>
+<option>TABUGO, JONALYN</option>
+<option>TAMAYO, ALMIE M.</option>
+<option>VILLAFLORES, BHABEZ SOPHIA LARYN M.</option>
+<option>BALLO-ALO, RUSSEL JOY</option>
+</select>
+
+<p id="score">Score: 0 / 10</p>
+
+<button onclick="submitScore()">Submit</button>
+<button onclick="resetAll()" style="background:#ff6b6b;color:white;">Teacher Reset</button>
+
+<h2>Live Leaderboard</h2>
+<div id="leaderboard"></div>
+
+<script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBHLGZ-2wO5lyfoFWlo5zXV_c7lTgNeRuo",
+  authDomain: "grade8-apollo-claim-test.firebaseapp.com",
+  databaseURL: "https://grade8-apollo-claim-test-default-rtdb.firebaseio.com",
+  projectId: "grade8-apollo-claim-test",
+  storageBucket: "grade8-apollo-claim-test.firebasestorage.app",
+  messagingSenderId: "596142478649",
+  appId: "1:596142478649:web:74d8198faf8839557484e8"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+function submitScore(){
+let student=document.getElementById("studentSelect").value;
+if(!student){ alert("Select your name first."); return; }
+
+db.ref("scores/"+student).once("value", snap=>{
+if(snap.exists()){
+alert("Score already submitted. Cannot retake.");
+return;
+}
+
+let score=prompt("Enter score (for now teacher controlled):");
+if(score!==null){
+db.ref("scores/"+student).set(parseInt(score));
+}
+});
+}
+
+db.ref("scores").on("value",(snapshot)=>{
+let data=snapshot.val();
+let board=document.getElementById("leaderboard");
+board.innerHTML="";
+if(data){
+let arr=[];
+for(let name in data){
+arr.push({name:name,score:data[name]});
+}
+arr.sort((a,b)=>b.score-a.score);
+arr.forEach(r=>{
+board.innerHTML+=r.name+" - "+r.score+"<br>";
+});
+}
+});
+
+function resetAll(){
+if(confirm("Reset all scores?")){
+db.ref("scores").remove();
+}
+}
+
+</script>
+</body>
+</html>
